@@ -1,0 +1,26 @@
+{
+  "id": "./educonnect_site_profissional.html",
+  "name": "EduConnect — Aprender, conectar e evoluir",
+  "short_name": "EduConnect",
+  "description": "A plataforma de conexão da comunidade escolar.",
+  "lang": "pt-BR",
+  "start_url": "./educonnect_site_profissional.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07132f",
+  "theme_color": "#07132f",
+  "icons": [
+    {
+      "src": "./icons/educonnect-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/educonnect-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

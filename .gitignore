@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+supabase/.temp/
+*.pem
+*.key
+.DS_Store
+Thumbs.db

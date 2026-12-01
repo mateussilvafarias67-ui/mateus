@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f2b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EduConnect">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/educonnect.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/educonnect-192.png">
+<link rel="apple-touch-icon" href="./icons/educonnect-192.png">
+<title>EduConnect — Aprender, conectar e evoluir!</title>
+<style>
+:root{--bg:#070d25;--panel:#101a3b;--panel2:#14214a;--blue:#3478ff;--cyan:#28c8ff;--text:#f4f7ff;--muted:#9eadd2;--line:rgba(164,190,255,.14);--green:#42d6a0;--red:#ff7188;--yellow:#ffd36a;--radius:20px;--shadow:0 24px 70px rgba(0,0,0,.32)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(39,94,220,.18),transparent 38%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.container{width:min(1160px,calc(100% - 40px));margin:auto}.topbar{position:sticky;top:0;z-index:20;background:rgba(7,13,37,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:21px;letter-spacing:-.7px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#367cff,#23c8ff);display:grid;place-items:center;box-shadow:0 8px 24px #2879ff55}.logo svg{width:24px}.brand span span{color:#4b9bff}.navlinks{display:flex;align-items:center;gap:28px;color:#bdc9e8;font-size:13px;font-weight:650}.navlinks a:hover{color:white}.navactions{display:flex;gap:10px;align-items:center}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:750;cursor:pointer;transition:.25s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.primary{background:linear-gradient(110deg,#2875ff,#20b8ed);color:white;box-shadow:0 10px 28px #267bff40}.ghost{background:rgba(255,255,255,.045);border:1px solid var(--line);color:#e9efff}.small{padding:9px 13px;font-size:12px}.menu-btn{display:none;background:none;border:1px solid var(--line);color:white;border-radius:10px;padding:8px 11px;font-size:20px}
+.hero{padding:78px 0 58px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:540px;height:540px;border-radius:50%;background:#1b64ff20;filter:blur(85px);right:-180px;top:-150px}.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:48px;position:relative}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:30px;background:#1b3973aa;border:1px solid #4d8fff40;color:#9fc9ff;font-size:12px;font-weight:750}.pulse{width:7px;height:7px;border-radius:50%;background:#4ee3b0;box-shadow:0 0 0 5px #4ee3b022}.hero h1{font-size:clamp(42px,5.6vw,68px);line-height:1.04;letter-spacing:-3px;margin:22px 0 18px;max-width:620px}.gradient{background:linear-gradient(95deg,#fff 5%,#70b5ff 55%,#36d9ed);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#aab9dc;font-size:16px;max-width:530px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}.social-proof{display:flex;align-items:center;gap:13px;margin-top:28px;color:#aab9dc;font-size:12px}.avatars{display:flex;padding-left:4px}.avatars i{width:29px;height:29px;margin-left:-5px;border-radius:50%;border:2px solid var(--bg);display:grid;place-items:center;background:linear-gradient(140deg,#ffcb9c,#b36b7b);font-style:normal;font-size:13px}.avatars i:nth-child(2){background:linear-gradient(140deg,#a8d7ff,#516fba)}.avatars i:nth-child(3){background:linear-gradient(140deg,#d6b5ff,#6a5aaf)}.avatars i:nth-child(4){background:linear-gradient(140deg,#b8f0ce,#438d78)}
+.preview-wrap{position:relative}.preview-glow{position:absolute;inset:12% 5%;background:#287bff55;filter:blur(65px)}.dashboard-preview{position:relative;background:linear-gradient(145deg,#172653,#0b1433);border:1px solid #769bff38;border-radius:22px;padding:17px;box-shadow:var(--shadow);transform:perspective(1100px) rotateY(-7deg) rotateX(3deg);animation:float 6s ease-in-out infinite}.preview-head{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 15px;border-bottom:1px solid var(--line);font-size:12px}.preview-head b{font-size:14px}.preview-user{display:flex;gap:8px;align-items:center;color:#c4d2f5}.preview-avatar{width:29px;height:29px;border-radius:50%;background:linear-gradient(140deg,#ffc78c,#7b71d6);display:grid;place-items:center}.preview-body{display:grid;grid-template-columns:92px 1fr;gap:13px;padding-top:14px}.preview-side{display:grid;align-content:start;gap:8px}.preview-side span{font-size:10px;color:#9eadd2;padding:8px;border-radius:7px}.preview-side span:first-child{background:#286fff;color:white}.preview-content h3{font-size:17px;margin:0 0 3px}.preview-content>p{font-size:10px;margin:0 0 12px}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#0b1533;border:1px solid var(--line);padding:10px;border-radius:11px}.metric small{display:block;color:#94a7d1;font-size:9px}.metric strong{font-size:18px}.progress-card{background:#0b1533;border:1px solid var(--line);padding:12px;border-radius:12px;margin-top:10px}.progress-top{display:flex;justify-content:space-between;font-size:10px;color:#b6c5e8}.bar{height:7px;background:#24345d;border-radius:20px;margin-top:9px;overflow:hidden}.bar i{display:block;width:78%;height:100%;background:linear-gradient(90deg,#2875ff,#2bd4e9);border-radius:20px}.task{display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-top:11px;color:#dce6ff}.task em{font-style:normal;color:#75c7ff;background:#163b70;padding:4px 7px;border-radius:6px}
+section{padding:66px 0}.section-head{text-align:center;max-width:680px;margin:0 auto 35px}.kicker{color:#58a7ff;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;font-weight:850}.section-head h2{font-size:clamp(29px,4vw,42px);letter-spacing:-1.5px;margin:9px 0}.section-head p{color:var(--muted);margin:0}.features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.feature,.portal-card,.plan,.about-card{background:linear-gradient(145deg,rgba(22,36,78,.9),rgba(12,21,51,.9));border:1px solid var(--line);border-radius:17px;padding:22px;transition:.25s}.feature:hover,.portal-card:hover,.plan:hover{transform:translateY(-5px);border-color:#4b8fff70;box-shadow:0 18px 45px #0003}.feature-icon{width:43px;height:43px;border-radius:13px;background:#286fff25;color:#66b2ff;display:grid;place-items:center;font-size:21px}.feature h3{font-size:15px;margin:15px 0 5px}.feature p{font-size:12px;color:var(--muted);margin:0}.portals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.portal-card{padding:20px}.portal-card .tag{font-size:10px;color:#8fc9ff;font-weight:800}.portal-card h3{margin:8px 0;font-size:17px}.portal-card p{color:var(--muted);font-size:12px;min-height:58px}.portal-card a{font-size:12px;color:#70b8ff;font-weight:800}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.about-grid h2{font-size:38px;line-height:1.12;letter-spacing:-1.4px;margin:10px 0}.about-grid p{color:var(--muted)}.check-list{display:grid;gap:12px;margin-top:20px}.check{display:flex;gap:10px;color:#dce6ff;font-size:13px}.check b{color:#4ce0ac}.about-card{padding:26px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#0b1533;border:1px solid var(--line);border-radius:14px;padding:20px}.stat strong{display:block;font-size:28px;color:#6cb6ff}.stat span{font-size:11px;color:var(--muted)}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.plan h3{margin:0}.plan p{color:var(--muted);font-size:12px}.plan .price{font-size:30px;font-weight:850;margin:16px 0}.plan .price small{font-size:11px;color:var(--muted);font-weight:500}.plan ul{padding:0;list-style:none;color:#c6d3f1;font-size:12px;display:grid;gap:10px;margin:20px 0}.plan li:before{content:"✓";color:#4ee0aa;margin-right:8px}.plan.featured{border-color:#428cff;box-shadow:0 0 0 1px #428cff30;position:relative}.popular{display:inline-block;background:#236dff;color:white;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:850;margin-bottom:12px}
+.cta{background:linear-gradient(110deg,#153e91,#1269a5);border:1px solid #69b4ff40;border-radius:24px;padding:35px 40px;display:flex;align-items:center;justify-content:space-between;gap:25px}.cta h2{font-size:27px;margin:0 0 5px}.cta p{margin:0;color:#c4dcff;font-size:13px}.cta-actions{display:flex;gap:10px;flex-wrap:wrap}.footer{padding:35px 0 25px;border-top:1px solid var(--line);color:#899bc5;font-size:11px}.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer-links{display:flex;gap:18px}
+.modal{position:fixed;inset:0;z-index:60;background:#020719d9;backdrop-filter:blur(9px);display:none;place-items:center;padding:18px}.modal.show{display:grid}.modal-box{width:min(440px,100%);background:#111d43;border:1px solid #719cff45;border-radius:22px;padding:27px;box-shadow:var(--shadow);position:relative;animation:pop .25s ease}.modal-box h2{margin:0 0 5px}.modal-box>p{color:var(--muted);font-size:12px;margin:0 0 20px}.close{position:absolute;right:15px;top:13px;background:none;border:0;color:#b8c7e8;font-size:24px;cursor:pointer}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:#b9c8e9;font-weight:700}.field input,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);background:#09132f;color:white;border-radius:10px;outline:none}.field input:focus,.field select:focus{border-color:#438bff}.form-note{font-size:10px;color:#8799c3;margin-top:12px}.form-msg{font-size:12px;color:#57e1b0;margin-top:10px;min-height:18px}.forgot-password{display:block;margin:10px auto 0;border:0;background:none;color:#8dc4ff;text-decoration:underline;font-size:12px;cursor:pointer}.forgot-password[hidden]{display:none}.access{position:fixed;right:16px;bottom:16px;z-index:25}.access button{border:1px solid #7baeff55;background:#17366e;color:white;border-radius:50%;width:43px;height:43px;font-weight:900;box-shadow:var(--shadow);cursor:pointer}.access-panel{position:fixed;right:16px;bottom:70px;z-index:26;width:min(250px,calc(100vw - 32px));padding:15px;border:1px solid #7baeff55;border-radius:14px;background:#10234b;box-shadow:var(--shadow);display:grid;gap:8px}.access-panel[hidden]{display:none}.access-panel strong{font-size:13px}.access-panel button{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#091a3b;color:white;text-align:left;cursor:pointer}.access-panel button[aria-pressed=true]{border-color:#64def1;background:#17446f}.toast{position:fixed;bottom:72px;right:17px;background:#10254e;border:1px solid #4a9bff66;border-radius:12px;padding:12px 16px;color:#dceaff;font-size:12px;z-index:70;display:none}.toast.show{display:block;animation:pop .2s}
+@keyframes float{0%,100%{transform:perspective(1100px) rotateY(-7deg) rotateX(3deg) translateY(0)}50%{transform:perspective(1100px) rotateY(-7deg) rotateX(3deg) translateY(-9px)}}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}.reveal{opacity:0;transform:translateY(22px);transition:.7s}.reveal.visible{opacity:1;transform:none}
+body.large-text{font-size:115%}body.high-contrast{--bg:#000;--panel:#000;--panel2:#111;border-color:white}body.reduce-motion *,body.reduce-motion *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:900px){.hero-grid{gap:28px}.features,.portals{grid-template-columns:repeat(2,1fr)}.navlinks{gap:15px}.dashboard-preview{transform:none;animation:none}}@media(max-width:650px){.container{width:min(100% - 28px,1160px)}.nav{height:66px}.navlinks{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1433;padding:18px 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.navactions .ghost{display:none}.menu-btn{display:block}.hero{padding:55px 0 35px}.hero-grid,.about-grid{grid-template-columns:1fr}.hero h1{letter-spacing:-2px}.preview-wrap{margin:12px 4px}.preview-side{display:none}.preview-body{grid-template-columns:1fr}.features,.portals{grid-template-columns:1fr 1fr}.feature,.portal-card{padding:16px}.portal-card p{min-height:75px}.plans{grid-template-columns:1fr}.cta{padding:25px;display:block}.cta .btn{margin-top:18px}.section-head{margin-bottom:25px}section{padding:48px 0}.about-grid h2{font-size:32px}}@media(max-width:390px){.features,.portals{grid-template-columns:1fr}.navactions .primary{padding:9px 11px;font-size:11px}.hero h1{font-size:40px}}
+</style>
+
+<style id="educonnect-visual-upgrade">
+:root{
+ --bg:#07132f;--panel:#10234b;--panel2:#173365;--blue:#536dff;--cyan:#20d7e8;
+ --text:#f8fbff;--muted:#b2c2e4;--line:rgba(169,198,255,.18);
+}
+body{
+ background:
+ radial-gradient(circle at 8% 18%,rgba(32,215,232,.13),transparent 25%),
+ radial-gradient(circle at 92% 8%,rgba(119,91,255,.20),transparent 28%),
+ linear-gradient(145deg,#07132f 0%,#091a3b 48%,#07112b 100%);
+}
+.topbar{background:rgba(6,16,42,.88);border-bottom-color:rgba(123,165,255,.2)}
+.logo{background:linear-gradient(135deg,#5865ff,#20d7e8);box-shadow:0 8px 28px #416bff66}
+.brand span span{color:#4ce0ed}
+.hero{padding-top:88px}
+.hero:before{background:linear-gradient(135deg,#536dff55,#20d7e855);filter:blur(100px)}
+.eyebrow{background:linear-gradient(100deg,#243d86aa,#155c70aa);border-color:#53cfff55;color:#b8f5ff}
+.hero h1{letter-spacing:-3.4px}
+.gradient{background:linear-gradient(100deg,#fff 0%,#80b5ff 42%,#42e4df 75%,#b5a0ff 100%);-webkit-background-clip:text;background-clip:text}
+.primary{background:linear-gradient(110deg,#536dff,#238eea 55%,#19c7cf);box-shadow:0 12px 32px #2e83ff55}
+.ghost{background:rgba(112,148,255,.09);border-color:rgba(147,181,255,.27)}
+.dashboard-preview{background:linear-gradient(145deg,rgba(31,57,112,.98),rgba(9,22,55,.98));border-color:#78baff66;box-shadow:0 30px 90px #02091f88,0 0 0 1px #ffffff0a inset}
+.preview-avatar{background:linear-gradient(140deg,#ffd18b,#a28aff)}
+.metric:nth-child(1){background:linear-gradient(145deg,#173f70,#10234b)}
+.metric:nth-child(2){background:linear-gradient(145deg,#253b79,#14244c)}
+.metric:nth-child(3){background:linear-gradient(145deg,#12566a,#10294d)}
+.metric strong{color:#dff8ff}
+.bar i{background:linear-gradient(90deg,#536dff,#20d7e8,#63e6ae)}
+.feature,.portal-card,.plan,.about-card{
+ background:linear-gradient(145deg,rgba(23,45,91,.94),rgba(10,25,57,.96));
+ border-color:rgba(144,181,255,.2);box-shadow:0 12px 35px #02091f25;
+}
+.feature:nth-child(4n+1) .feature-icon{background:#426bff30;color:#8eb4ff}
+.feature:nth-child(4n+2) .feature-icon{background:#16b9c530;color:#75f0e7}
+.feature:nth-child(4n+3) .feature-icon{background:#a36cff30;color:#d2b1ff}
+.feature:nth-child(4n) .feature-icon{background:#2acb8c30;color:#7cf0ba}
+.portal-card:nth-child(1){border-top:3px solid #4e9bff}
+.portal-card:nth-child(2){border-top:3px solid #25d1c6}
+.portal-card:nth-child(3){border-top:3px solid #a68aff}
+.portal-card:nth-child(4){border-top:3px solid #ffc36a}
+.portal-card .tag{color:#9edaff}
+.portal-card a{color:#75d8f5}
+.stat{background:linear-gradient(145deg,#142e60,#0b1b40)}
+.stat:nth-child(1) strong{color:#80b8ff}.stat:nth-child(2) strong{color:#60e2dc}
+.stat:nth-child(3) strong{color:#b8a0ff}.stat:nth-child(4) strong{color:#73e5b2}
+.plan.featured{background:linear-gradient(145deg,#1c3977,#10234b);border-color:#5c9dff;box-shadow:0 20px 55px #1c64ff2b}
+.popular{background:linear-gradient(90deg,#536dff,#20b9d6)}
+.cta{background:radial-gradient(circle at 90% 10%,#36d4df55,transparent 35%),linear-gradient(110deg,#2946a1,#126b9c);box-shadow:0 20px 60px #02091f55}
+.footer{border-top-color:rgba(144,181,255,.2)}
+.btn{letter-spacing:.1px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6ce8f1;outline-offset:3px}
+.reveal{transform:translateY(26px) scale(.99)}
+@media(hover:hover){.feature:hover,.portal-card:hover,.plan:hover{transform:translateY(-7px);box-shadow:0 22px 48px #02091f66}}
+@media(max-width:650px){.hero{padding-top:60px}.hero h1{letter-spacing:-2.4px}}
+</style>
+
+</head>
+<body>
+<header class="topbar">
+ <div class="container nav">
+  <a class="brand" href="#inicio"><span class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9.2 12 4l9 5.2-9 5.1L3 9.2Z" stroke="white" stroke-width="1.8"/><path d="M6.5 11.5v5.1c3.5 2.7 7.5 2.7 11 0v-5.1M21 9.5v6" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Edu<span>Connect</span></span></a>
+  <nav class="navlinks" id="navlinks"><a href="#inicio">Início</a><a href="#sobre">Sobre</a><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#suporte">Suporte</a></nav>
+  <div class="navactions"><button class="btn ghost small" id="loginButton" type="button">Entrar</button><button class="btn primary small" id="registerButton" type="button" data-modal="register">Cadastrar-se ↗</button><button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="navlinks">☰</button></div>
+ </div>
+</header>
+<main>
+<section class="hero" id="inicio"><div class="container hero-grid">
+ <div class="reveal">
+  <span class="eyebrow"><i class="pulse"></i> Plataforma educacional integrada</span>
+  <h1>Aprender, conectar <span class="gradient">e evoluir!</span></h1>
+  <p>A escola fica mais leve quando todo mundo está conectado! Aproximamos professores, alunos e famílias em uma experiência simples, acolhedora e organizada. Organize a rotina escolar, acompanhe o desempenho e simplifique a gestão em um só lugar.</p>
+  <div class="hero-buttons"><button class="btn primary" type="button" data-modal="register">Comece agora <span>→</span></button><a class="btn ghost" href="#recursos">Conheça a plataforma</a></div>
+  <div class="social-proof"><div class="avatars"><i>👩</i><i>👨</i><i>👩</i><i>👨</i></div><span><b style="color:white">Educação conectada</b><br>Uma comunidade escolar mais próxima.</span></div>
+ </div>
+ <div class="preview-wrap reveal"><div class="preview-glow"></div><div class="dashboard-preview">
+  <div class="preview-head"><b>▰ EduConnect <span style="color:#60a8ff">Painel do aluno</span></b><span class="preview-user"><span class="preview-avatar">👨‍🎓</span> Olá, estudante!</span></div>
+  <div class="preview-body"><aside class="preview-side"><span>▦ Visão geral</span><span>▤ Matérias</span><span>✓ Atividades</span><span>▧ Notas</span><span>◷ Progresso</span></aside>
+   <div class="preview-content"><h3>Bom dia! 👋</h3><p style="color:#9eadd2">Veja como está seu desempenho.</p>
+    <div class="metric-row"><div class="metric"><small>Frequência</small><strong>96%</strong></div><div class="metric"><small>Média geral</small><strong>9,2</strong></div><div class="metric"><small>Atividades</small><strong>12</strong></div></div>
+    <div class="progress-card"><div class="progress-top"><b>Seu progresso</b><b style="color:#6fc4ff">78%</b></div><div class="bar"><i></i></div><div class="task"><span>📘 Projeto de Programação</span><em>Entregar</em></div><div class="task"><span>📐 Exercícios de Matemática</span><em>Em breve</em></div></div>
+   </div>
+  </div>
+ </div></div>
+</div></section>
+<section id="recursos"><div class="container"><div class="section-head reveal"><span class="kicker">Tudo conectado</span><h2>Tudo o que sua escola precisa, <span class="gradient">em um só lugar</span></h2><p>Ferramentas para tornar a rotina escolar mais simples, transparente e eficiente.</p></div>
+ <div class="features">
+  <article class="feature reveal"><div class="feature-icon">📚</div><h3>Organização dos estudos</h3><p>Agenda, atividades, materiais, calendário e acompanhamento pedagógico.</p></article>
+  <article class="feature reveal"><div class="feature-icon">📈</div><h3>Desempenho em tempo real</h3><p>Notas, frequência, boletins e indicadores para acompanhar a evolução.</p></article>
+  <article class="feature reveal"><div class="feature-icon">🛡️</div><h3>Segurança e privacidade</h3><p>Perfis de acesso e separação dos dados de cada instituição.</p></article>
+  <article class="feature reveal"><div class="feature-icon">♿</div><h3>Acessibilidade</h3><p>Recursos de leitura e navegação para uma experiência mais inclusiva.</p></article>
+ </div></div></section>
+<section><div class="container"><div class="section-head reveal"><span class="kicker">Portais integrados</span><h2>Uma experiência especial para <span class="gradient">cada pessoa</span></h2><p>Experiências adequadas às necessidades de toda a comunidade escolar.</p></div>
+ <div class="portals">
+  <article class="portal-card reveal"><span class="tag">01 · FAMÍLIA E ALUNO</span><h3>📱 Acompanhe de perto</h3><p>Notas, boletins, frequência, tarefas, horários, comunicados e mensalidades.</p><a href="entrar.html">Acessar portal →</a></article>
+  <article class="portal-card reveal"><span class="tag">02 · PROFESSOR</span><h3>🧑‍🏫 Ensine com praticidade</h3><p>Diário digital, chamada, avaliações, planos de aula e materiais de apoio.</p><a href="entrar.html">Acessar portal →</a></article>
+  <article class="portal-card reveal"><span class="tag">03 · SECRETARIA</span><h3>🏫 Gestão escolar</h3><p>Matrículas, cadastro de usuários, turmas, documentos e comunicados.</p><a href="entrar.html">Acessar portal →</a></article>
+  <article class="portal-card reveal"><span class="tag">04 · FINANCEIRO</span><h3>💳 Controle financeiro</h3><p>Mensalidades, cobranças, pagamentos, recibos e visão gerencial.</p><a href="entrar.html">Acessar portal →</a></article>
+ </div></div></section>
+<section id="sobre"><div class="container about-grid"><div class="reveal"><span class="kicker">Sobre o EduConnect</span><h2>Mais tempo para o que realmente <span class="gradient">importa: educar.</span></h2><p>O EduConnect foi pensado para centralizar a gestão operacional, pedagógica e financeira de instituições de ensino, reduzindo tarefas manuais e aproximando a escola das famílias.</p>
+ <div class="check-list"><div class="check"><b>✓</b> Comunicação institucional em um canal organizado.</div><div class="check"><b>✓</b> Acompanhamento acadêmico e rotina escolar.</div><div class="check"><b>✓</b> Gestão de matrículas, turmas e documentos.</div><div class="check"><b>✓</b> Informações financeiras acessíveis aos responsáveis.</div></div></div>
+ <div class="about-card reveal"><div class="stat-grid"><div class="stat"><strong>4</strong><span>Portais integrados</span></div><div class="stat"><strong>100%</strong><span>Foco na comunidade escolar</span></div><div class="stat"><strong>24h</strong><span>Acesso às informações disponíveis</span></div><div class="stat"><strong>1</strong><span>Ambiente centralizado</span></div></div><p style="font-size:11px;margin:17px 0 0">Uma plataforma para conectar pessoas, informações e processos educacionais.</p></div>
+</div></section>
+<section id="planos"><div class="container"><div class="section-head reveal"><span class="kicker">Planos</span><h2>Uma solução que acompanha <span class="gradient">sua escola</span></h2><p>Conheça opções de contratação que podem ser ajustadas às necessidades da instituição.</p></div>
+ <div class="plans">
+  <article class="plan reveal"><h3>Essencial</h3><p>Para instituições que estão começando a organizar seus processos.</p><div class="price">Sob consulta</div><ul><li>Cadastro de alunos e turmas</li><li>Agenda e comunicados</li><li>Notas e frequência</li></ul><button class="btn ghost" type="button" style="width:100%" data-plan="Essencial">Solicitar informações</button></article>
+  <article class="plan featured reveal"><span class="popular">MAIS COMPLETO</span><h3>Profissional</h3><p>Mais integração para a rotina de toda a comunidade escolar.</p><div class="price">Sob consulta</div><ul><li>Todos os recursos Essencial</li><li>Portal de famílias e professores</li><li>Gestão financeira</li><li>Relatórios gerenciais</li></ul><button class="btn primary" type="button" style="width:100%" data-plan="Profissional">Solicitar informações</button></article>
+  <article class="plan reveal"><h3>Rede</h3><p>Para grupos e redes com mais de uma unidade escolar.</p><div class="price">Sob consulta</div><ul><li>Recursos Profissional</li><li>Gestão de múltiplas unidades</li><li>Visão consolidada</li><li>Configuração personalizada</li></ul><button class="btn ghost" type="button" style="width:100%" data-plan="Rede">Falar com a equipe</button></article>
+ </div></div></section>
+<section id="suporte"><div class="container"><div class="cta reveal"><div><h2>Sua escola pronta para evoluir?</h2><p>Conheça o EduConnect e aproxime toda a comunidade escolar.</p></div><div class="cta-actions"><button class="btn primary" type="button" data-modal="register">Começar agora →</button><button class="btn ghost" id="installAppButton" type="button">Instalar aplicativo</button></div></div></div></section>
+</main>
+<footer class="footer"><div class="container footer-row"><div><a class="brand" href="#inicio" style="font-size:16px"><span class="logo" style="width:30px;height:30px;border-radius:9px">🎓</span><span>Edu<span>Connect</span></span></a><p>Aprender, conectar e evoluir!</p><span>© <span id="year"></span> EduConnect. Todos os direitos reservados.</span></div><div class="footer-links"><a href="#sobre">Sobre</a><a href="#recursos">Recursos</a><a href="#" data-toast="Adicione aqui a página de Termos de Uso.">Termos</a><a href="#" data-toast="Adicione aqui a página de Política de Privacidade.">Privacidade</a></div></div></footer>
+<div class="access"><button title="Acessibilidade" id="accessButton" aria-label="Abrir opções de acessibilidade" aria-expanded="false" aria-controls="accessPanel">A</button></div>
+<div id="accessPanel" class="access-panel" hidden><strong>Acessibilidade</strong><button type="button" data-access="large-text" aria-pressed="false">Aumentar texto</button><button type="button" data-access="high-contrast" aria-pressed="false">Alto contraste</button><button type="button" data-access="reduce-motion" aria-pressed="false">Reduzir animações</button></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle"><div class="modal-box"><button class="close" aria-label="Fechar">×</button><h2 id="modalTitle">Acesse sua conta</h2><p id="modalDesc">Entre para continuar aprendendo e conectado.</p>
+ <form id="accessForm"><div class="field" id="nameField" style="display:none"><label for="fullName">Nome completo</label><input id="fullName" autocomplete="name" placeholder="Seu nome"></div>
+ <div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" placeholder="voce@escola.com.br"></div>
+ <div class="field"><label for="password" id="passwordLabel">Senha</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"></div>
+ <button class="btn primary" id="submitBtn" type="submit" style="width:100%">Entrar →</button><button class="forgot-password" id="forgotPassword" type="button">Esqueci minha senha</button><div class="form-msg" id="formMsg" role="status" aria-live="polite"></div></form>
+ <div class="form-note">O cadastro cria uma conta de autenticação. A escola precisa liberar seu vínculo e perfil antes do acesso aos dados escolares.</div>
+ </div></div>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="./supabase-config.js"></script>
+<script defer src="./educonnect.js"></script>
+</body></html>

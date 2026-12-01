@@ -1,0 +1,50 @@
+# EduConnect
+
+## Arquivos
+- `educonnect_site_profissional.html`: página responsiva com cadastro, login, recuperação de senha e acessibilidade.
+- `entrar.html`: tela dedicada para entrar no portal e recuperar a senha.
+- `educonnect.js` e `entrar.js`: lógica do site separada do HTML para permitir uma política de scripts mais restrita.
+- `manifest.webmanifest`, `service-worker.js` e `icons/`: instalação PWA e cache da interface para uso offline.
+- `server.js`: servidor local leve, sem dependências, para testar o site e o PWA.
+- `educonnect_schema.sql`: esquema inicial para Supabase Auth e PostgreSQL com Row-Level Security.
+- `supabase_security_hardening.sql`: reforço de permissões para um banco EduConnect já criado.
+- `supabase-config.js`: configuração local da URL do projeto e da chave pública (anon/publishable).
+
+## Configuração do Supabase
+1. Crie um projeto Supabase.
+2. No SQL Editor desse projeto novo, execute `educonnect_schema.sql` uma única vez.
+3. Em **Project Settings > API**, copie a Project URL e a chave pública `anon`/`publishable` para os campos `url` e `anonKey` em `supabase-config.js`.
+4. Em **Authentication > URL Configuration**, defina `http://localhost:8000` como Site URL e inclua `http://localhost:8000/**` nas Redirect URLs.
+5. Em **Authentication > Providers**, habilite Email. Para produção, mantenha a confirmação de e-mail ativa.
+
+Nunca use a chave `service_role` no navegador nem a envie para alguém. A chave pública deve ser protegida pelas políticas RLS do banco.
+
+Se você já executou o esquema inicial, não o execute novamente. Revise as tabelas existentes e aplique `supabase_security_hardening.sql` no SQL Editor para garantir que `anon` e usuários autenticados não tenham permissões de escrita. Esse reforço não remove dados; novas tabelas e funções precisarão receber permissões explicitamente.
+
+## Abrir localmente
+Abra um terminal em `C:\projeito` e execute:
+
+```powershell
+node server.js
+```
+
+Depois, acesse `http://localhost:8000/educonnect_site_profissional.html`. O botão **Entrar** e os links **Acessar portal** levam à tela `entrar.html`. Não abra pelo endereço `file://`: instalação PWA e autenticação precisam de HTTP seguro (localhost serve para desenvolvimento).
+
+## Instalar como aplicativo
+- **Android/Chrome:** abra o site publicado em HTTPS ou em `localhost`, toque em **Instalar aplicativo** e confirme. Se o navegador não mostrar o prompt, use o menu do navegador e escolha **Instalar aplicativo** ou **Adicionar à tela inicial**.
+- **iPhone/iPad:** abra o site publicado em HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**.
+- Na tela `entrar.html`, o QR code aponta para o endereço atual. Em `http://localhost:8000`, ele só funciona no próprio computador; para escanear com um celular, publique o site em HTTPS e use o endereço público.
+- A página e os arquivos principais ficam disponíveis após o primeiro carregamento; entrar, cadastrar e recuperar senha ainda precisam de internet.
+- Para disponibilizar a outras pessoas no celular, publique a pasta em um host com HTTPS. O servidor local é apenas para desenvolvimento e só aceita conexões do próprio computador.
+- O servidor local envia CSP e cabeçalhos de segurança e só publica os arquivos do EduConnect. No host de produção, configure também CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e HSTS (somente em HTTPS). Se o Supabase usar domínio personalizado, inclua-o em `connect-src` no CSP.
+- Em produção, substitua `http://localhost:8000` pela URL HTTPS real nas configurações de URL e redirecionamento do Supabase. Não mantenha URLs de teste na lista de produção.
+- As bibliotecas JavaScript externas estão fixadas em versões específicas e verificadas por SRI. Para atualizar uma delas, atualize também o hash `integrity` antes de publicar.
+
+## Fluxo e limitações
+- O cadastro cria a identidade no Supabase Auth e um perfil básico por trigger; a senha não é guardada na tabela pública.
+- A conta precisa confirmar o e-mail quando essa opção estiver ativa.
+- O cadastro não permite escolher perfil privilegiado. Uma operação administrativa confiável precisa vincular o usuário à escola e atribuir seu papel em `tenant_users`.
+- A página pública de cadastro não é um mecanismo para conceder acesso escolar: a escola deve aprovar vínculos e papéis fora do navegador.
+- A página implementa autenticação e recuperação de senha, mas ainda não contém os portais acadêmicos nem tabelas de alunos, turmas, notas, frequência, cobranças ou pagamentos.
+- O esquema SQL é para um projeto Supabase novo. Se você já executou o esquema anterior ou já tem dados, não execute esse arquivo por cima; prepare uma migração específica antes.
+- O site ainda não possui canal comercial configurado para enviar pedidos de planos.
