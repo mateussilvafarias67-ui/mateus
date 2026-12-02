@@ -8,6 +8,16 @@ function setStatus(message, isError) {
   statusText.classList.toggle('error', Boolean(isError));
 }
 
+function getAuthErrorMessage(error) {
+  if (error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || '')) {
+    return 'Confirme seu e-mail pelo link enviado antes de entrar. Verifique também a caixa de spam.';
+  }
+  if (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message || '')) {
+    return 'E-mail ou senha inválidos, ou e-mail ainda não confirmado. Abra o link de confirmação enviado; se já confirmou, use “Esqueci minha senha”.';
+  }
+  return error.message || 'erro de conexão.';
+}
+
 if (!config.url || !config.anonKey) {
   setStatus('O acesso será habilitado após configurar o Supabase em supabase-config.js.', true);
 } else if (!window.supabase) {
@@ -81,7 +91,7 @@ document.getElementById('loginForm').addEventListener('submit', async event => {
       ? 'Acesso confirmado. Perfil ' + memberships[0].role + ' vinculado; os módulos escolares serão exibidos quando estiverem disponíveis.'
       : 'Login concluído, mas sua escola ainda precisa vincular seu perfil para liberar os dados escolares.');
   } catch (error) {
-    setStatus('Não foi possível entrar: ' + (error.message || 'erro de conexão.'), true);
+    setStatus('Não foi possível entrar: ' + getAuthErrorMessage(error), true);
   } finally {
     submit.disabled = false;
   }
