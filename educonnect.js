@@ -9,6 +9,7 @@ let supabaseSetupMessage = '';
 let modalMode = 'login';
 let modalOpener = null;
 let hasSession = false;
+let pendingSignupEmail = '';
 
 if (!config.url || !config.anonKey) {
   supabaseSetupMessage = 'Supabase não configurado. Preencha a URL e a chave pública em supabase-config.js.';
@@ -28,16 +29,26 @@ if (!config.url || !config.anonKey) {
 
 function openModal(mode) {
   modalMode = mode;
+  pendingSignupEmail = '';
   modalOpener = document.activeElement;
   form.reset();
   const isRegister = mode === 'register';
   const isReset = mode === 'reset';
+  document.getElementById('nameField').hidden = false;
+  document.getElementById('passwordField').hidden = false;
+  document.getElementById('confirmationCodeField').hidden = true;
+  document.getElementById('confirmationCode').required = false;
+  document.getElementById('email').readOnly = false;
+  document.getElementById('submitBtn').hidden = false;
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('resendSignupCode').hidden = true;
   document.getElementById('modalTitle').textContent = isRegister ? 'Crie sua conta' : isReset ? 'Defina sua nova senha' : 'Acesse sua conta';
   document.getElementById('modalDesc').textContent = isRegister
     ? 'Crie sua conta para solicitar acesso ao EduConnect.'
     : isReset ? 'Escolha uma senha nova para sua conta.' : 'Entre para continuar aprendendo e conectado.';
   document.getElementById('nameField').style.display = isRegister ? 'grid' : 'none';
   document.getElementById('fullName').required = isRegister;
+  document.getElementById('password').required = true;
   document.getElementById('passwordLabel').textContent = isReset ? 'Nova senha' : 'Senha';
   document.getElementById('password').autocomplete = isRegister || isReset ? 'new-password' : 'current-password';
   document.getElementById('password').minLength = isRegister || isReset ? 8 : 1;
@@ -49,6 +60,24 @@ function openModal(mode) {
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   setTimeout(() => document.getElementById(mode === 'register' ? 'fullName' : 'email').focus(), 50);
+}
+
+function showSignupCodeStep(email) {
+  pendingSignupEmail = email;
+  document.getElementById('modalTitle').textContent = 'Confirme seu e-mail';
+  document.getElementById('modalDesc').textContent = 'Digite o código enviado para confirmar seu cadastro.';
+  document.getElementById('nameField').hidden = true;
+  document.getElementById('fullName').required = false;
+  document.getElementById('passwordField').hidden = true;
+  document.getElementById('password').required = false;
+  document.getElementById('email').readOnly = true;
+  document.getElementById('confirmationCodeField').hidden = false;
+  document.getElementById('confirmationCode').required = true;
+  document.getElementById('forgotPassword').hidden = true;
+  document.getElementById('resendSignupCode').hidden = false;
+  document.getElementById('submitBtn').textContent = 'Confirmar código →';
+  formMessage.textContent = 'Enviamos um código de 6 dígitos para ' + email + '.';
+  document.getElementById('confirmationCode').focus();
 }
 
 function closeModal() {
@@ -93,7 +122,78 @@ function authRedirectUrl() {
 }
 
 function contactPlan(plan) {
-  showToast('Plano ' + plan + ': fale com a equipe da sua instituição para solicitar informações.');
+  const plans = {
+    Essencial: { amount: null, period: 'pagamento a combinar' },
+    Profissional: { amount: '50.00', period: 'por ano' },
+    Rede: { amount: '25.00', period: 'por mês' }
+  };
+  const selected = plans[plan];
+  if (!selected) return;
+
+  const pixKey = '99999999';
+  const pixPayload = createPixPayload(pixKey, selected.amount, 'joao', 'gurupi');
+  document.getElementById('pixTitle').textContent = 'Plano ' + plan;
+  document.getElementById('pixDescription').textContent = selected.amount
+    ? 'Escaneie o QR Code para pagar R$ ' + (selected.amount === '50.00' ? '50,00' : '25,00') + ' ' + selected.period + '.'
+    : 'Escaneie o QR Code para iniciar o plano Essencial.';
+  document.getElementById('pixAmount').textContent = selected.amount
+    ? 'Valor: R$ ' + (selected.amount === '50.00' ? '50,00' : '25,00') + ' ' + selected.period
+    : 'Valor: a combinar';
+  document.getElementById('pixKeyLabel').textContent = pixKey;
+  document.getElementById('pixKey').value = pixPayload;
+
+  const qrElement = document.getElementById('pixQr');
+  qrElement.replaceChildren();
+  if (window.QRCode) {
+    new window.QRCode(qrElement, {
+      text: pixPayload,
+      width: 200,
+      height: 200,
+      correctLevel: window.QRCode.CorrectLevel.M
+    });
+  } else {
+    qrElement.textContent = 'Não foi possível gerar o QR Code.';
+  }
+
+  const pixModal = document.getElementById('pixModal');
+  pixModal.classList.add('show');
+  pixModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function emvField(id, value) {
+  return id + String(value.length).padStart(2, '0') + value;
+}
+
+function createPixPayload(key, amount, merchantName, merchantCity) {
+  const merchantAccount = emvField('00', 'br.gov.bcb.pix') + emvField('01', key);
+  const payload = [
+    emvField('00', '01'),
+    emvField('26', merchantAccount),
+    emvField('52', '0000'),
+    emvField('53', '986')
+  ];
+  if (amount) payload.push(emvField('54', amount));
+  payload.push(
+    emvField('58', 'BR'),
+    emvField('59', merchantName.slice(0, 25)),
+    emvField('60', merchantCity.slice(0, 15).toUpperCase()),
+    emvField('62', emvField('05', 'EDUCONNECT'))
+  );
+  const payloadWithoutCrc = payload.join('') + '6304';
+  return payloadWithoutCrc + crc16(payloadWithoutCrc).toString(16).toUpperCase().padStart(4, '0');
+}
+
+function crc16(payload) {
+  let crc = 0xFFFF;
+  for (let index = 0; index < payload.length; index += 1) {
+    crc ^= payload.charCodeAt(index) << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+  }
+  return crc;
 }
 
 document.querySelectorAll('[data-modal]').forEach(button => {
@@ -102,6 +202,29 @@ document.querySelectorAll('[data-modal]').forEach(button => {
 
 document.querySelectorAll('[data-plan]').forEach(button => {
   button.addEventListener('click', () => contactPlan(button.dataset.plan));
+});
+
+function closePixModal() {
+  const pixModal = document.getElementById('pixModal');
+  if (!pixModal.classList.contains('show')) return;
+  pixModal.classList.remove('show');
+  pixModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('closePixModal').addEventListener('click', closePixModal);
+document.getElementById('closePixAction').addEventListener('click', closePixModal);
+document.getElementById('pixModal').addEventListener('click', event => {
+  if (event.target === event.currentTarget) closePixModal();
+});
+document.getElementById('copyPixKey').addEventListener('click', async () => {
+  const key = document.getElementById('pixKeyLabel').textContent;
+  try {
+    await navigator.clipboard.writeText(key);
+    showToast('Chave Pix copiada.');
+  } catch {
+    showToast('Não foi possível copiar. Use a chave exibida.');
+  }
 });
 
 document.querySelectorAll('[data-toast]').forEach(link => {
@@ -131,7 +254,25 @@ form.addEventListener('submit', async event => {
   formMessage.textContent = 'Conectando com segurança…';
 
   try {
-    if (modalMode === 'register') {
+    if (pendingSignupEmail) {
+      const token = document.getElementById('confirmationCode').value.trim();
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: pendingSignupEmail,
+        token,
+        type: 'signup'
+      });
+      if (error) throw error;
+      if (data.session) {
+        setAuthButton(data.session);
+        formMessage.textContent = 'E-mail confirmado. A escola ainda precisa vincular seu perfil antes de liberar os dados escolares.';
+      } else {
+        formMessage.textContent = 'E-mail confirmado. Agora você já pode entrar na sua conta.';
+      }
+      pendingSignupEmail = '';
+      document.getElementById('confirmationCodeField').hidden = true;
+      document.getElementById('resendSignupCode').hidden = true;
+      submit.hidden = true;
+    } else if (modalMode === 'register') {
       const fullName = document.getElementById('fullName').value.trim();
       const { data, error } = await supabaseClient.auth.signUp({
         email,
@@ -143,7 +284,7 @@ form.addEventListener('submit', async event => {
         setAuthButton(data.session);
         formMessage.textContent = 'Conta criada e autenticada. Aguarde a escola vincular seu perfil antes de acessar os dados.';
       } else {
-        formMessage.textContent = 'Cadastro iniciado. Confira seu e-mail para confirmar a conta; depois, solicite à escola a liberação do acesso.';
+        showSignupCodeStep(email);
       }
     } else if (modalMode === 'reset') {
       const { error } = await supabaseClient.auth.updateUser({ password });
@@ -171,6 +312,32 @@ form.addEventListener('submit', async event => {
   }
 });
 
+document.getElementById('resendSignupCode').addEventListener('click', async () => {
+  if (!pendingSignupEmail) {
+    formMessage.textContent = 'Inicie o cadastro novamente para solicitar outro código.';
+    return;
+  }
+  if (!supabaseClient) {
+    formMessage.textContent = supabaseSetupMessage || 'Supabase indisponível. Verifique a configuração e tente novamente.';
+    return;
+  }
+
+  const button = document.getElementById('resendSignupCode');
+  button.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: 'signup',
+      email: pendingSignupEmail
+    });
+    if (error) throw error;
+    formMessage.textContent = 'Enviamos outro código para ' + pendingSignupEmail + '.';
+  } catch (error) {
+    formMessage.textContent = 'Não foi possível reenviar o código: ' + (error.message || 'erro de conexão.');
+  } finally {
+    button.disabled = false;
+  }
+});
+
 document.getElementById('forgotPassword').addEventListener('click', async () => {
   if (!supabaseClient) {
     formMessage.textContent = 'Configure o Supabase em supabase-config.js para habilitar recuperação de senha.';
@@ -194,7 +361,7 @@ document.getElementById('forgotPassword').addEventListener('click', async () => 
 modal.addEventListener('click', event => {
   if (event.target === modal) closeModal();
 });
-document.querySelector('.close').addEventListener('click', closeModal);
+modal.querySelector('.close').addEventListener('click', closeModal);
 document.getElementById('menuBtn').addEventListener('click', event => {
   event.stopPropagation();
   const menu = document.getElementById('navlinks');

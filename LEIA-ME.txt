@@ -15,7 +15,8 @@
 2. No SQL Editor desse projeto novo, execute `educonnect_schema.sql` uma única vez.
 3. Em **Project Settings > API**, copie a Project URL e a chave pública `anon`/`publishable` para os campos `url` e `anonKey` em `supabase-config.js`.
 4. Em **Authentication > URL Configuration**, defina `http://localhost:8000` como Site URL e inclua `http://localhost:8000/**` nas Redirect URLs.
-5. Em **Authentication > Providers**, habilite Email. Para produção, mantenha a confirmação de e-mail ativa.
+5. Em **Authentication > Providers**, habilite Email e mantenha a confirmação de e-mail ativa.
+6. Para confirmar o cadastro com código, abra **Authentication > Email Templates > Confirm signup** e inclua `{{ .Token }}` no corpo da mensagem. Você pode manter também `{{ .ConfirmationURL }}` como alternativa de confirmação por link. Deixe o tamanho do OTP em 6 dígitos, como esperado pela tela do EduConnect.
 
 Nunca use a chave `service_role` no navegador nem a envie para alguém. A chave pública deve ser protegida pelas políticas RLS do banco.
 
@@ -42,7 +43,7 @@ Depois, acesse `http://localhost:8000/educonnect_site_profissional.html`. O bot�
 
 ## Fluxo e limitações
 - O cadastro cria a identidade no Supabase Auth e um perfil básico por trigger; a senha não é guardada na tabela pública.
-- A conta precisa confirmar o e-mail quando essa opção estiver ativa.
+- Com a confirmação de e-mail ativa, o cadastro solicita um código de 6 dígitos enviado pelo Supabase; o usuário informa esse código no EduConnect. O modelo **Confirm signup** no Supabase precisa incluir `{{ .Token }}`. A confirmação por link pode continuar disponível se `{{ .ConfirmationURL }}` também estiver no modelo.
 - O cadastro não permite escolher perfil privilegiado. Uma operação administrativa confiável precisa vincular o usuário à escola e atribuir seu papel em `tenant_users`.
 - A página pública de cadastro não é um mecanismo para conceder acesso escolar: a escola deve aprovar vínculos e papéis fora do navegador.
 - A página implementa autenticação e recuperação de senha, mas ainda não contém os portais acadêmicos nem tabelas de alunos, turmas, notas, frequência, cobranças ou pagamentos.
