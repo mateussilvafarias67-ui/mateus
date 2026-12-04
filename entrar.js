@@ -1,5 +1,12 @@
 const config = window.EDUCONNECT_SUPABASE_CONFIG || {};
 const statusText = document.getElementById('status');
+const emailField = document.getElementById('emailField');
+const passwordField = document.getElementById('passwordField');
+const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('password');
+const submitButton = document.getElementById('submitButton');
+const socialOptions = document.getElementById('socialOptions');
+const socialDivider = document.getElementById('socialDivider');
 let client = null;
 let mode = 'login';
 
@@ -10,10 +17,10 @@ function setStatus(message, isError) {
 
 function getAuthErrorMessage(error) {
   if (error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || '')) {
-    return 'Confirme seu e-mail pelo link enviado antes de entrar. Verifique também a caixa de spam.';
+    return 'O Supabase ainda exige confirmação de e-mail. Desative “Confirm email” em Authentication > Providers > Email.';
   }
   if (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message || '')) {
-    return 'E-mail ou senha inválidos, ou e-mail ainda não confirmado. Abra o link de confirmação enviado; se já confirmou, use “Esqueci minha senha”.';
+    return 'E-mail ou senha inválidos. Se esqueceu a senha, use “Esqueci minha senha”.';
   }
   return error.message || 'erro de conexão.';
 }
@@ -36,18 +43,92 @@ if (!config.url || !config.anonKey) {
 
 function setRecoveryMode() {
   mode = 'recovery';
+  emailField.hidden = false;
+  emailInput.required = true;
+  passwordField.hidden = false;
+  passwordInput.required = true;
+  socialOptions.hidden = true;
+  socialDivider.hidden = true;
   document.getElementById('formTitle').textContent = 'Criar nova senha';
   document.getElementById('formDescription').textContent = 'Escolha uma senha segura com pelo menos 8 caracteres.';
   document.getElementById('passwordLabel').textContent = 'Nova senha';
-  const password = document.getElementById('password');
-  password.value = '';
-  password.minLength = 8;
-  password.autocomplete = 'new-password';
-  password.placeholder = 'Mínimo de 8 caracteres';
+  passwordInput.value = '';
+  passwordInput.minLength = 8;
+  passwordInput.autocomplete = 'new-password';
+  passwordInput.placeholder = 'Mínimo de 8 caracteres';
   document.getElementById('forgotButton').hidden = true;
-  document.getElementById('submitButton').textContent = 'Salvar nova senha';
+  submitButton.textContent = 'Salvar nova senha';
   setStatus('Digite sua nova senha.');
-  password.focus();
+  passwordInput.focus();
+}
+
+function setEmailMode() {
+  mode = 'login';
+  emailField.hidden = false;
+  emailInput.required = true;
+  passwordField.hidden = false;
+  passwordInput.required = true;
+  passwordInput.minLength = 1;
+  passwordInput.autocomplete = 'current-password';
+  passwordInput.placeholder = 'Digite sua senha';
+  document.getElementById('passwordLabel').textContent = 'Senha';
+  document.getElementById('forgotActions').hidden = false;
+  document.getElementById('forgotButton').hidden = false;
+  socialOptions.hidden = false;
+  socialDivider.hidden = false;
+  submitButton.textContent = 'Entrar na minha conta';
+  document.getElementById('formTitle').textContent = 'Entrar no EduConnect';
+  document.getElementById('formDescription').textContent = 'Entre com Google, Apple ou e-mail.';
+}
+
+async function showMembershipStatus(userId) {
+  const { data: memberships, error } = await client.from('tenant_users')
+    .select('tenant_id,role')
+    .eq('user_id', userId)
+    .eq('ativo', true);
+  if (error) {
+    setStatus('Login concluído, mas não foi possível verificar seu vínculo escolar. Execute educonnect_schema.sql no SQL Editor do Supabase.', true);
+    return;
+  }
+  if (memberships.some(membership => membership.role === 'ALUNO')) {
+    window.location.replace('./painel-aluno.html');
+    return;
+  }
+  setStatus(memberships.length
+    ? 'Acesso confirmado. Perfil ' + memberships[0].role + ' vinculado; os módulos escolares serão exibidos quando estiverem disponíveis.'
+    : 'Login concluído, mas sua escola ainda precisa vincular seu perfil para liberar os dados escolares.');
+}
+
+async function isAuthProviderEnabled(provider) {
+  const projectUrl = new URL(config.url);
+  const response = await fetch(new URL('/auth/v1/settings', projectUrl.origin), {
+    headers: { apikey: config.anonKey.trim() }
+  });
+  if (!response.ok) {
+    throw new Error('Não foi possível verificar os provedores do Supabase (HTTP ' + response.status + ').');
+  }
+  const settings = await response.json();
+  return Boolean(settings.external && settings.external[provider]);
+}
+
+async function signInWithProvider(provider) {
+  if (!client) {
+    setStatus('Configure o Supabase para habilitar o login social.', true);
+    return;
+  }
+  try {
+    const providerName = provider === 'google' ? 'Google' : 'Apple';
+    if (!await isAuthProviderEnabled(provider)) {
+      setStatus('O login com ' + providerName + ' está desativado no Supabase. Ative-o em Authentication > Providers e configure as credenciais OAuth.', true);
+      return;
+    }
+    setStatus('Conectando com ' + providerName + '…');
+    const redirectTo = new URL('./entrar.html', window.location.href).href;
+    const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo } });
+    if (error) throw error;
+  } catch (error) {
+    setStatus('Não foi possível entrar com ' + (provider === 'google' ? 'Google' : 'Apple') + ': ' + (error.message || 'erro de conexão.'), true);
+  }
 }
 
 document.getElementById('loginForm').addEventListener('submit', async event => {
@@ -58,44 +139,31 @@ document.getElementById('loginForm').addEventListener('submit', async event => {
     if (!statusText.textContent) setStatus('Supabase não está configurado.', true);
     return;
   }
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const submit = document.getElementById('submitButton');
-  submit.disabled = true;
+  submitButton.disabled = true;
   setStatus('Verificando seus dados…');
   try {
     if (mode === 'recovery') {
-      const { error } = await client.auth.updateUser({ password });
+      const { error } = await client.auth.updateUser({ password: passwordInput.value });
       if (error) throw error;
-      mode = 'login';
-      document.getElementById('formTitle').textContent = 'Entrar no EduConnect';
-      document.getElementById('formDescription').textContent = 'Use o e-mail e a senha cadastrados pela sua instituição.';
-      document.getElementById('passwordLabel').textContent = 'Senha';
-      document.getElementById('password').minLength = 1;
-      document.getElementById('password').autocomplete = 'current-password';
-      document.getElementById('password').placeholder = 'Digite sua senha';
-      document.getElementById('forgotButton').hidden = false;
-      document.getElementById('submitButton').textContent = 'Entrar na minha conta';
+      setEmailMode();
       setStatus('Senha atualizada. Você já pode entrar.');
       return;
     }
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    });
     if (error) throw error;
-    const { data: memberships, error: membershipError } = await client.from('tenant_users')
-      .select('tenant_id,role')
-      .eq('user_id', data.user.id)
-      .eq('ativo', true)
-      .limit(1);
-    if (membershipError) throw membershipError;
-    setStatus(memberships.length
-      ? 'Acesso confirmado. Perfil ' + memberships[0].role + ' vinculado; os módulos escolares serão exibidos quando estiverem disponíveis.'
-      : 'Login concluído, mas sua escola ainda precisa vincular seu perfil para liberar os dados escolares.');
+    await showMembershipStatus(data.user.id);
   } catch (error) {
     setStatus('Não foi possível entrar: ' + getAuthErrorMessage(error), true);
   } finally {
-    submit.disabled = false;
+    submitButton.disabled = false;
   }
 });
+
+document.getElementById('googleSignIn').addEventListener('click', () => void signInWithProvider('google'));
+document.getElementById('appleSignIn').addEventListener('click', () => void signInWithProvider('apple'));
 
 document.getElementById('forgotButton').addEventListener('click', async () => {
   if (!client) {
@@ -121,7 +189,7 @@ document.getElementById('forgotButton').addEventListener('click', async () => {
 if (client) {
   client.auth.getSession().then(({ data, error }) => {
     if (error) throw error;
-    if (data.session) setStatus('Você já está autenticado. Se necessário, confirme seu vínculo com a instituição.');
+    if (data.session) return showMembershipStatus(data.session.user.id);
   }).catch(error => setStatus('Não foi possível verificar a sessão: ' + (error.message || 'erro de conexão.'), true));
   client.auth.onAuthStateChange(event => {
     if (event === 'PASSWORD_RECOVERY') setRecoveryMode();
@@ -150,6 +218,15 @@ if (window.QRCode) {
 
 let deferredInstallPrompt = null;
 const installButton = document.getElementById('installAppButton');
+function updateInstalledAppState() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (standalone) {
+    installButton.textContent = 'App instalado';
+    installButton.disabled = true;
+  }
+}
+updateInstalledAppState();
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -164,13 +241,21 @@ installButton.addEventListener('click', async () => {
     } catch (error) {
       setStatus('Não foi possível iniciar a instalação: ' + error.message, true);
     }
-  } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-    setStatus('No Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.');
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    setStatus('No iPhone/iPad, abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Para instalar no celular, use o endereço publicado em HTTPS; localhost só funciona neste computador.');
+  } else if (/Safari/i.test(navigator.userAgent) &&
+    !/Chrome|Chromium|CriOS|Edg|FxiOS|OPiOS|Android/i.test(navigator.userAgent)) {
+    setStatus('No Safari do Mac, escolha Arquivo > Adicionar ao Dock. O endereço localhost instala apenas neste computador.');
   } else if (location.protocol === 'file:') {
     setStatus('Para instalar, abra o EduConnect por HTTPS ou em localhost.', true);
   } else {
     setStatus('Abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.');
   }
+});
+window.addEventListener('appinstalled', () => {
+  updateInstalledAppState();
+  setStatus('EduConnect instalado no dispositivo.');
 });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

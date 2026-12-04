@@ -9,7 +9,6 @@ let supabaseSetupMessage = '';
 let modalMode = 'login';
 let modalOpener = null;
 let hasSession = false;
-let pendingSignupEmail = '';
 
 if (!config.url || !config.anonKey) {
   supabaseSetupMessage = 'Supabase não configurado. Preencha a URL e a chave pública em supabase-config.js.';
@@ -29,19 +28,15 @@ if (!config.url || !config.anonKey) {
 
 function openModal(mode) {
   modalMode = mode;
-  pendingSignupEmail = '';
   modalOpener = document.activeElement;
   form.reset();
   const isRegister = mode === 'register';
   const isReset = mode === 'reset';
   document.getElementById('nameField').hidden = false;
   document.getElementById('passwordField').hidden = false;
-  document.getElementById('confirmationCodeField').hidden = true;
-  document.getElementById('confirmationCode').required = false;
   document.getElementById('email').readOnly = false;
   document.getElementById('submitBtn').hidden = false;
   document.getElementById('submitBtn').disabled = false;
-  document.getElementById('resendSignupCode').hidden = true;
   document.getElementById('modalTitle').textContent = isRegister ? 'Crie sua conta' : isReset ? 'Defina sua nova senha' : 'Acesse sua conta';
   document.getElementById('modalDesc').textContent = isRegister
     ? 'Crie sua conta para solicitar acesso ao EduConnect.'
@@ -60,24 +55,6 @@ function openModal(mode) {
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   setTimeout(() => document.getElementById(mode === 'register' ? 'fullName' : 'email').focus(), 50);
-}
-
-function showSignupCodeStep(email) {
-  pendingSignupEmail = email;
-  document.getElementById('modalTitle').textContent = 'Confirme seu e-mail';
-  document.getElementById('modalDesc').textContent = 'Digite o código enviado para confirmar seu cadastro.';
-  document.getElementById('nameField').hidden = true;
-  document.getElementById('fullName').required = false;
-  document.getElementById('passwordField').hidden = true;
-  document.getElementById('password').required = false;
-  document.getElementById('email').readOnly = true;
-  document.getElementById('confirmationCodeField').hidden = false;
-  document.getElementById('confirmationCode').required = true;
-  document.getElementById('forgotPassword').hidden = true;
-  document.getElementById('resendSignupCode').hidden = false;
-  document.getElementById('submitBtn').textContent = 'Confirmar código →';
-  formMessage.textContent = 'Enviamos um código de 6 dígitos para ' + email + '.';
-  document.getElementById('confirmationCode').focus();
 }
 
 function closeModal() {
@@ -121,110 +98,8 @@ function authRedirectUrl() {
   return window.location.href.split('#')[0];
 }
 
-function contactPlan(plan) {
-  const plans = {
-    Essencial: { amount: null, period: 'pagamento a combinar' },
-    Profissional: { amount: '50.00', period: 'por ano' },
-    Rede: { amount: '25.00', period: 'por mês' }
-  };
-  const selected = plans[plan];
-  if (!selected) return;
-
-  const pixKey = '99999999';
-  const pixPayload = createPixPayload(pixKey, selected.amount, 'joao', 'gurupi');
-  document.getElementById('pixTitle').textContent = 'Plano ' + plan;
-  document.getElementById('pixDescription').textContent = selected.amount
-    ? 'Escaneie o QR Code para pagar R$ ' + (selected.amount === '50.00' ? '50,00' : '25,00') + ' ' + selected.period + '.'
-    : 'Escaneie o QR Code para iniciar o plano Essencial.';
-  document.getElementById('pixAmount').textContent = selected.amount
-    ? 'Valor: R$ ' + (selected.amount === '50.00' ? '50,00' : '25,00') + ' ' + selected.period
-    : 'Valor: a combinar';
-  document.getElementById('pixKeyLabel').textContent = pixKey;
-  document.getElementById('pixKey').value = pixPayload;
-
-  const qrElement = document.getElementById('pixQr');
-  qrElement.replaceChildren();
-  if (window.QRCode) {
-    new window.QRCode(qrElement, {
-      text: pixPayload,
-      width: 200,
-      height: 200,
-      correctLevel: window.QRCode.CorrectLevel.M
-    });
-  } else {
-    qrElement.textContent = 'Não foi possível gerar o QR Code.';
-  }
-
-  const pixModal = document.getElementById('pixModal');
-  pixModal.classList.add('show');
-  pixModal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-}
-
-function emvField(id, value) {
-  return id + String(value.length).padStart(2, '0') + value;
-}
-
-function createPixPayload(key, amount, merchantName, merchantCity) {
-  const merchantAccount = emvField('00', 'br.gov.bcb.pix') + emvField('01', key);
-  const payload = [
-    emvField('00', '01'),
-    emvField('26', merchantAccount),
-    emvField('52', '0000'),
-    emvField('53', '986')
-  ];
-  if (amount) payload.push(emvField('54', amount));
-  payload.push(
-    emvField('58', 'BR'),
-    emvField('59', merchantName.slice(0, 25)),
-    emvField('60', merchantCity.slice(0, 15).toUpperCase()),
-    emvField('62', emvField('05', 'EDUCONNECT'))
-  );
-  const payloadWithoutCrc = payload.join('') + '6304';
-  return payloadWithoutCrc + crc16(payloadWithoutCrc).toString(16).toUpperCase().padStart(4, '0');
-}
-
-function crc16(payload) {
-  let crc = 0xFFFF;
-  for (let index = 0; index < payload.length; index += 1) {
-    crc ^= payload.charCodeAt(index) << 8;
-    for (let bit = 0; bit < 8; bit += 1) {
-      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-      crc &= 0xFFFF;
-    }
-  }
-  return crc;
-}
-
 document.querySelectorAll('[data-modal]').forEach(button => {
   button.addEventListener('click', () => openModal(button.dataset.modal));
-});
-
-document.querySelectorAll('[data-plan]').forEach(button => {
-  button.addEventListener('click', () => contactPlan(button.dataset.plan));
-});
-
-function closePixModal() {
-  const pixModal = document.getElementById('pixModal');
-  if (!pixModal.classList.contains('show')) return;
-  pixModal.classList.remove('show');
-  pixModal.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-}
-
-document.getElementById('closePixModal').addEventListener('click', closePixModal);
-document.getElementById('closePixAction').addEventListener('click', closePixModal);
-document.getElementById('pixModal').addEventListener('click', event => {
-  if (event.target === event.currentTarget) closePixModal();
-});
-document.getElementById('copyPixKey').addEventListener('click', async () => {
-  const key = document.getElementById('pixKeyLabel').textContent;
-  try {
-    await navigator.clipboard.writeText(key);
-    showToast('Chave Pix copiada.');
-  } catch {
-    showToast('Não foi possível copiar. Use a chave exibida.');
-  }
 });
 
 document.querySelectorAll('[data-toast]').forEach(link => {
@@ -254,37 +129,19 @@ form.addEventListener('submit', async event => {
   formMessage.textContent = 'Conectando com segurança…';
 
   try {
-    if (pendingSignupEmail) {
-      const token = document.getElementById('confirmationCode').value.trim();
-      const { data, error } = await supabaseClient.auth.verifyOtp({
-        email: pendingSignupEmail,
-        token,
-        type: 'signup'
-      });
-      if (error) throw error;
-      if (data.session) {
-        setAuthButton(data.session);
-        formMessage.textContent = 'E-mail confirmado. A escola ainda precisa vincular seu perfil antes de liberar os dados escolares.';
-      } else {
-        formMessage.textContent = 'E-mail confirmado. Agora você já pode entrar na sua conta.';
-      }
-      pendingSignupEmail = '';
-      document.getElementById('confirmationCodeField').hidden = true;
-      document.getElementById('resendSignupCode').hidden = true;
-      submit.hidden = true;
-    } else if (modalMode === 'register') {
+    if (modalMode === 'register') {
       const fullName = document.getElementById('fullName').value.trim();
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
-        options: { data: { nome_completo: fullName }, emailRedirectTo: authRedirectUrl() }
+        options: { data: { nome_completo: fullName } }
       });
       if (error) throw error;
       if (data.session) {
         setAuthButton(data.session);
         formMessage.textContent = 'Conta criada e autenticada. Aguarde a escola vincular seu perfil antes de acessar os dados.';
       } else {
-        showSignupCodeStep(email);
+        formMessage.textContent = 'O cadastro foi criado, mas o Supabase ainda exige confirmação de e-mail. Desative “Confirm email” em Authentication > Providers > Email para permitir o acesso sem confirmação.';
       }
     } else if (modalMode === 'reset') {
       const { error } = await supabaseClient.auth.updateUser({ password });
@@ -298,9 +155,15 @@ form.addEventListener('submit', async event => {
         .from('tenant_users')
         .select('tenant_id,role')
         .eq('user_id', data.user.id)
-        .eq('ativo', true)
-        .limit(1);
-      if (membershipError) throw membershipError;
+        .eq('ativo', true);
+      if (membershipError) {
+        formMessage.textContent = 'Login concluído, mas não foi possível verificar seu vínculo escolar. Execute educonnect_schema.sql no SQL Editor do Supabase.';
+        return;
+      }
+      if (memberships.some(membership => membership.role === 'ALUNO')) {
+        window.location.replace('./painel-aluno.html');
+        return;
+      }
       formMessage.textContent = memberships.length
         ? 'Login concluído. Seu perfil ' + memberships[0].role + ' está vinculado à escola; os módulos acadêmicos ainda precisam ser implantados.'
         : 'Login concluído. Sua escola ainda precisa vincular seu perfil antes de liberar os dados escolares.';
@@ -309,32 +172,6 @@ form.addEventListener('submit', async event => {
     formMessage.textContent = 'Não foi possível concluir: ' + (error.message || 'erro de conexão.');
   } finally {
     submit.disabled = false;
-  }
-});
-
-document.getElementById('resendSignupCode').addEventListener('click', async () => {
-  if (!pendingSignupEmail) {
-    formMessage.textContent = 'Inicie o cadastro novamente para solicitar outro código.';
-    return;
-  }
-  if (!supabaseClient) {
-    formMessage.textContent = supabaseSetupMessage || 'Supabase indisponível. Verifique a configuração e tente novamente.';
-    return;
-  }
-
-  const button = document.getElementById('resendSignupCode');
-  button.disabled = true;
-  try {
-    const { error } = await supabaseClient.auth.resend({
-      type: 'signup',
-      email: pendingSignupEmail
-    });
-    if (error) throw error;
-    formMessage.textContent = 'Enviamos outro código para ' + pendingSignupEmail + '.';
-  } catch (error) {
-    formMessage.textContent = 'Não foi possível reenviar o código: ' + (error.message || 'erro de conexão.');
-  } finally {
-    button.disabled = false;
   }
 });
 
@@ -448,9 +285,19 @@ if (window.location.hash === '#cadastro') openModal('register');
 
 let deferredInstallPrompt = null;
 const installAppButton = document.getElementById('installAppButton');
+function updateInstalledAppState() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (standalone) {
+    installAppButton.textContent = 'Aplicativo instalado';
+    installAppButton.disabled = true;
+  }
+}
+updateInstalledAppState();
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
+  installAppButton.textContent = 'Instalar aplicativo';
 });
 installAppButton.addEventListener('click', async () => {
   if (deferredInstallPrompt) {
@@ -464,15 +311,24 @@ installAppButton.addEventListener('click', async () => {
     }
     return;
   }
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-    showToast('No Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.');
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /Safari/i.test(navigator.userAgent) &&
+    !/Chrome|Chromium|CriOS|Edg|FxiOS|OPiOS|Android/i.test(navigator.userAgent);
+  if (isAppleMobile) {
+    showToast('No iPhone/iPad, abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Para instalar no celular, use o endereço publicado em HTTPS; localhost só funciona neste computador.');
+  } else if (isSafari) {
+    showToast('No Safari do Mac, escolha Arquivo > Adicionar ao Dock. O endereço localhost instala apenas neste computador.');
   } else if (location.protocol === 'file:') {
     showToast('Para instalar, abra o EduConnect por HTTPS ou em localhost.');
   } else {
     showToast('Abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.');
   }
 });
-window.addEventListener('appinstalled', () => showToast('EduConnect instalado com sucesso.'));
+window.addEventListener('appinstalled', () => {
+  updateInstalledAppState();
+  showToast('EduConnect instalado com sucesso.');
+});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./service-worker.js').catch(error => showToast('Não foi possível ativar o modo offline: ' + error.message));
 }

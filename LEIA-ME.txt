@@ -2,21 +2,26 @@
 
 ## Arquivos
 - `educonnect_site_profissional.html`: página responsiva com cadastro, login, recuperação de senha e acessibilidade.
+- `recursos.html`: página com recursos, portais, apresentação institucional e planos.
 - `entrar.html`: tela dedicada para entrar no portal e recuperar a senha.
-- `educonnect.js` e `entrar.js`: lógica do site separada do HTML para permitir uma política de scripts mais restrita.
+- `painel-aluno.html`: painel acadêmico do aluno, acessível a contas com vínculo ativo.
+- `educonnect.js`, `recursos.js`, `entrar.js` e `painel-aluno.js`: lógica do site separada do HTML para permitir uma política de scripts mais restrita.
 - `manifest.webmanifest`, `service-worker.js` e `icons/`: instalação PWA e cache da interface para uso offline.
 - `server.js`: servidor local leve, sem dependências, para testar o site e o PWA.
 - `educonnect_schema.sql`: esquema inicial para Supabase Auth e PostgreSQL com Row-Level Security.
+- `educonnect_student_dashboard_migration.sql`: tabelas acadêmicas e políticas de leitura do painel do aluno.
+- `educonnect_phone_auth_migration.sql`: migração legada para autenticação somente por telefone; não é usada pelo fluxo atual.
 - `supabase_security_hardening.sql`: reforço de permissões para um banco EduConnect já criado.
 - `supabase-config.js`: configuração local da URL do projeto e da chave pública (anon/publishable).
 
 ## Configuração do Supabase
 1. Crie um projeto Supabase.
 2. No SQL Editor desse projeto novo, execute `educonnect_schema.sql` uma única vez.
-3. Em **Project Settings > API**, copie a Project URL e a chave pública `anon`/`publishable` para os campos `url` e `anonKey` em `supabase-config.js`.
-4. Em **Authentication > URL Configuration**, defina `http://localhost:8000` como Site URL e inclua `http://localhost:8000/**` nas Redirect URLs.
-5. Em **Authentication > Providers**, habilite Email e mantenha a confirmação de e-mail ativa.
-6. Para confirmar o cadastro com código, abra **Authentication > Email Templates > Confirm signup** e inclua `{{ .Token }}` no corpo da mensagem. Você pode manter também `{{ .ConfirmationURL }}` como alternativa de confirmação por link. Deixe o tamanho do OTP em 6 dígitos, como esperado pela tela do EduConnect.
+3. Execute `educonnect_student_dashboard_migration.sql` no SQL Editor para criar as tabelas acadêmicas e as políticas RLS do painel. Essa migração cria estrutura, não cadastra turmas nem notas.
+4. Em **Project Settings > API**, copie a Project URL e a chave pública `anon`/`publishable` para os campos `url` e `anonKey` em `supabase-config.js`.
+5. Em **Authentication > URL Configuration**, defina `http://localhost:8000` como Site URL e inclua `http://localhost:8000/**` nas Redirect URLs. Em produção, inclua também a URL HTTPS do site.
+6. Em **Authentication > Providers > Email**, habilite Email e desative **Confirm email** para permitir cadastro e login por e-mail sem confirmação.
+7. Em **Authentication > Providers**, configure Google e Apple com as credenciais OAuth de cada provedor. Nos consoles Google/Apple, autorize como callback a URL `https://<project-ref>.supabase.co/auth/v1/callback` mostrada pelo Supabase.
 
 Nunca use a chave `service_role` no navegador nem a envie para alguém. A chave pública deve ser protegida pelas políticas RLS do banco.
 
@@ -29,7 +34,7 @@ Abra um terminal em `C:\projeito` e execute:
 node server.js
 ```
 
-Depois, acesse `http://localhost:8000/educonnect_site_profissional.html`. O botão **Entrar** e os links **Acessar portal** levam à tela `entrar.html`. Não abra pelo endereço `file://`: instalação PWA e autenticação precisam de HTTP seguro (localhost serve para desenvolvimento).
+Depois, acesse `http://localhost:8000/educonnect_site_profissional.html`. Os links **Recursos**, **Sobre** e **Planos** abrem a segunda página `recursos.html`; após entrar, contas com vínculo ativo de aluno abrem `painel-aluno.html`. Não abra pelo endereço `file://`: instalação PWA e autenticação precisam de HTTP seguro (localhost serve para desenvolvimento).
 
 ## Instalar como aplicativo
 - **Android/Chrome:** abra o site publicado em HTTPS ou em `localhost`, toque em **Instalar aplicativo** e confirme. Se o navegador não mostrar o prompt, use o menu do navegador e escolha **Instalar aplicativo** ou **Adicionar à tela inicial**.
@@ -43,9 +48,13 @@ Depois, acesse `http://localhost:8000/educonnect_site_profissional.html`. O bot�
 
 ## Fluxo e limitações
 - O cadastro cria a identidade no Supabase Auth e um perfil básico por trigger; a senha não é guardada na tabela pública.
-- Com a confirmação de e-mail ativa, o cadastro solicita um código de 6 dígitos enviado pelo Supabase; o usuário informa esse código no EduConnect. O modelo **Confirm signup** no Supabase precisa incluir `{{ .Token }}`. A confirmação por link pode continuar disponível se `{{ .ConfirmationURL }}` também estiver no modelo.
+- O cadastro não solicita código de confirmação. No Supabase, **Confirm email** precisa estar desativado em **Authentication > Providers > Email**; essa configuração é controlada no painel do projeto.
+- Google e Apple usam OAuth do Supabase; e-mail usa senha. As credenciais OAuth e o callback do provedor precisam ser configurados no painel antes do uso.
 - O cadastro não permite escolher perfil privilegiado. Uma operação administrativa confiável precisa vincular o usuário à escola e atribuir seu papel em `tenant_users`.
 - A página pública de cadastro não é um mecanismo para conceder acesso escolar: a escola deve aprovar vínculos e papéis fora do navegador.
-- A página implementa autenticação e recuperação de senha, mas ainda não contém os portais acadêmicos nem tabelas de alunos, turmas, notas, frequência, cobranças ou pagamentos.
+- O painel do aluno exige uma sessão autenticada e um vínculo ativo com perfil `ALUNO`. Ele calcula frequência, média, atividades e progresso pelas tabelas criadas por `educonnect_student_dashboard_migration.sql`.
+- A migração concede aos alunos leitura somente dos próprios dados. Inserção e manutenção de turmas, matérias, atividades, notas e frequência precisam ocorrer por um processo administrativo confiável; não há tela de secretaria para isso ainda.
+- A migração cria perfis básicos para usuários Auth já existentes, mas não adivinha escola ou turma. Uma operação administrativa deve atribuir o papel em `tenant_users` e criar as matrículas em `student_enrollments`.
+- Os botões de compra em `recursos.html` permanecem sem pagamento até que a escola configure uma chave Pix válida e os dados do recebedor.
 - O esquema SQL é para um projeto Supabase novo. Se você já executou o esquema anterior ou já tem dados, não execute esse arquivo por cima; prepare uma migração específica antes.
 - O site ainda não possui canal comercial configurado para enviar pedidos de planos.

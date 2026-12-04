@@ -6,9 +6,13 @@ const root = __dirname;
 const port = Number(process.env.PORT || 8000);
 const allowedFiles = new Set([
   '/educonnect_site_profissional.html',
+  '/recursos.html',
   '/entrar.html',
+  '/painel-aluno.html',
   '/educonnect.js',
+  '/recursos.js',
   '/entrar.js',
+  '/painel-aluno.js',
   '/manifest.webmanifest',
   '/service-worker.js',
   '/supabase-config.js',

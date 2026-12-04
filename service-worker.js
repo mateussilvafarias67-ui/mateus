@@ -1,10 +1,14 @@
 const CACHE_PREFIX = 'educonnect-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v5`;
+const CACHE_NAME = `${CACHE_PREFIX}v17`;
 const APP_SHELL = [
   './educonnect_site_profissional.html',
+  './recursos.html',
   './entrar.html',
+  './painel-aluno.html',
   './educonnect.js',
+  './recursos.js',
   './entrar.js',
+  './painel-aluno.js',
   './manifest.webmanifest',
   './supabase-config.js',
   './icons/educonnect-192.png',
@@ -14,7 +18,9 @@ const APP_SHELL_URLS = APP_SHELL.map(path => new URL(path, self.registration.sco
 const APP_SHELL_PATHS = new Set(APP_SHELL_URLS.map(url => new URL(url).pathname));
 const PAGE_PATHS = new Set([
   new URL('./educonnect_site_profissional.html', self.registration.scope).pathname,
-  new URL('./entrar.html', self.registration.scope).pathname
+  new URL('./recursos.html', self.registration.scope).pathname,
+  new URL('./entrar.html', self.registration.scope).pathname,
+  new URL('./painel-aluno.html', self.registration.scope).pathname
 ]);
 const HOME_URL = new URL('./educonnect_site_profissional.html', self.registration.scope).href;
 

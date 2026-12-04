@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07132f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EduConnect">
+  <meta name="description" content="Painel do aluno EduConnect.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/educonnect.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/educonnect-192.png">
+  <link rel="apple-touch-icon" href="./icons/educonnect-192.png">
+  <title>Painel do aluno — EduConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#07132f;--panel:#10234b;--panel2:#173365;--blue:#536dff;--cyan:#20d7e8;--text:#f8fbff;--muted:#b2c2e4;--line:rgba(169,198,255,.18);--green:#73e5b2;--yellow:#ffdc91}
+    *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:90px}body{min-height:100vh;margin:0;background:radial-gradient(circle at 8% 18%,rgba(32,215,232,.12),transparent 25%),radial-gradient(circle at 92% 8%,rgba(119,91,255,.18),transparent 28%),linear-gradient(145deg,#07132f,#091a3b 48%,#07112b);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}
+    .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(20px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);background:rgba(6,16,42,.9);backdrop-filter:blur(16px)}
+    .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}.brand-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#5865ff,#20d7e8);box-shadow:0 8px 24px #416bff55}.brand em{color:#4ce0ed;font-style:normal}
+    .header-actions{display:flex;align-items:center;gap:12px}.header-actions a,.logout{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#ffffff08;color:#eaf4ff;font-size:12px;font-weight:700}.logout{cursor:pointer}.logout:hover,.header-actions a:hover{border-color:#64dcf0}
+    .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;width:min(1200px,calc(100% - 40px));margin:28px auto 60px}
+    .sidebar{position:sticky;top:86px;align-self:start;padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(23,45,91,.94),rgba(10,25,57,.96))}
+    .sidebar-title{margin:0 0 12px;color:#8ce9f0;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.side-nav{display:grid;gap:6px}.side-nav a{padding:10px 11px;border-radius:9px;color:var(--muted);font-size:12px;font-weight:650}.side-nav a:hover,.side-nav a.active{background:linear-gradient(100deg,#536dff,#238eea);color:white}
+    main{min-width:0}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 20px}.eyebrow{color:#8ce9f0;font-size:10px;font-weight:800;letter-spacing:1.7px}.page-heading h1{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-1.2px}.page-heading p{margin:0;color:var(--muted);font-size:13px}.demo-badge{flex:none;padding:7px 10px;border:1px solid #ffc36a55;border-radius:30px;background:#ffc36a12;color:var(--yellow);font-size:10px;font-weight:800}
+    .notice{margin:0 0 19px;padding:12px 14px;border:1px solid #ffc36a45;border-radius:12px;background:#ffc36a0b;color:#f5dca9;font-size:11px;line-height:1.55}
+    .section{margin-top:24px;scroll-margin-top:90px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.section-title h2{margin:0;font-size:17px;letter-spacing:-.3px}.section-title p{margin:0;color:var(--muted);font-size:11px}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.metric,.panel-card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(23,45,91,.94),rgba(10,25,57,.96));box-shadow:0 12px 35px #02091f25}.metric{padding:17px}.metric-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}.metric-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#536dff22;color:#9ebaff}.metric strong{display:block;margin-top:8px;font-size:27px;letter-spacing:-.7px}.metric small{display:block;margin-top:3px;color:#8296c0;font-size:10px}
+    .panel-card{padding:19px}.progress-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.progress-heading h3{margin:0;font-size:14px}.progress-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}.progress-value{color:#7ee9ea;font-size:23px;font-weight:800}.progress-track{height:9px;margin:15px 0 5px;overflow:hidden;border-radius:20px;background:#24345d}.progress-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#536dff,#20d7e8,#63e6ae)}
+    .activity-list{display:grid;gap:9px;margin-top:17px}.activity{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 12px;border:1px solid #ffffff0d;border-radius:10px;background:#08163266}.activity-name{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650}.activity-status{flex:none;padding:5px 8px;border-radius:7px;background:#163b70;color:#8bd5ff;font-size:10px;font-style:normal;font-weight:750}.activity-status.soon{background:#533c1e;color:#ffdc91}.activity-status.delivered{background:#143f36;color:#8ce9c0}.activity-status.late{background:#512d3a;color:#ff9baa}
+    .empty-state{padding:18px;border:1px dashed #769bff45;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.6}.subject-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}.subject-list li{padding:14px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;font-size:12px;font-weight:700}.grade-summary{display:flex;align-items:center;gap:13px}.grade-summary strong{color:#8ce9f0;font-size:32px}.grade-summary span{color:var(--muted);font-size:11px}.access-gate{width:min(480px,calc(100% - 32px));margin:12vh auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:center}.access-gate p{color:var(--muted);font-size:13px;line-height:1.6}.access-gate a{display:inline-block;margin-top:7px;color:#8ce9f0;font-size:12px;font-weight:750;text-decoration:underline}.error{color:#ff9baa!important}
+    :focus-visible{outline:3px solid #6ce8f1;outline-offset:3px}
+    @media(max-width:760px){.layout{grid-template-columns:1fr;gap:17px;margin-top:18px}.sidebar{position:static;padding:11px}.sidebar-title{margin:2px 4px 8px}.side-nav{display:flex;overflow-x:auto}.side-nav a{flex:none;white-space:nowrap}.topbar{padding:11px 16px}.page-heading{align-items:flex-start;flex-direction:column}.demo-badge{align-self:flex-start}}
+    @media(max-width:480px){.layout{width:calc(100% - 24px)}.metrics,.subject-list{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:span 2}.metric{padding:14px}.metric strong{font-size:23px}.panel-card{padding:15px}.header-actions a{display:none}.activity-name{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="educonnect_site_profissional.html" aria-label="EduConnect, página inicial"><span class="brand-icon" aria-hidden="true">▰</span><span>Edu<em>Connect</em></span></a>
+    <div class="header-actions">
+      <a href="educonnect_site_profissional.html">Início</a>
+      <button class="logout" id="logoutButton" type="button" disabled>Sair</button>
+    </div>
+  </header>
+  <div class="access-gate" id="accessGate">
+    <p id="accessMessage" role="status" aria-live="polite">Verificando seu acesso…</p>
+    <a href="entrar.html">Voltar para entrar</a>
+  </div>
+  <div class="layout" id="studentDashboard" hidden>
+    <aside class="sidebar" aria-label="Navegação do painel">
+      <p class="sidebar-title">Painel do aluno</p>
+      <nav class="side-nav">
+        <a class="active" href="#overview">▦ Visão geral</a>
+        <a href="#subjects">▤ Matérias</a>
+        <a href="#activities">✓ Atividades</a>
+        <a href="#grades">▧ Notas</a>
+        <a href="#progress">◷ Progresso</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">PORTAL DO ALUNO</span>
+          <h1>Bom dia, <span id="studentName">estudante</span>! 👋</h1>
+          <p>Veja como está seu desempenho.</p>
+        </div>
+        <span class="demo-badge">Dados da escola</span>
+      </div>
+      <p class="notice">Os indicadores abaixo são calculados a partir das informações acadêmicas publicadas pela sua escola.</p>
+      <section class="section" id="overview" aria-labelledby="overviewTitle">
+        <div class="section-title"><h2 id="overviewTitle">Visão geral</h2><p>Resumo do seu desempenho</p></div>
+        <div class="metrics">
+          <article class="metric"><span class="metric-label"><span class="metric-icon">◷</span> Frequência</span><strong id="attendanceValue">—</strong><small>Presença nas aulas</small></article>
+          <article class="metric"><span class="metric-label"><span class="metric-icon">★</span> Média geral</span><strong id="averageValue">—</strong><small>Notas lançadas</small></article>
+          <article class="metric"><span class="metric-label"><span class="metric-icon">✓</span> Atividades</span><strong id="activityCount">0</strong><small>Atividades da sua turma</small></article>
+        </div>
+      </section>
+      <section class="section" id="subjects" aria-labelledby="subjectsTitle">
+        <div class="section-title"><h2 id="subjectsTitle">Matérias</h2></div>
+        <div id="subjectsContent" class="empty-state">Carregando matérias…</div>
+      </section>
+      <section class="section" id="activities" aria-labelledby="activitiesTitle">
+        <div class="section-title"><h2 id="activitiesTitle">Atividades</h2><p>Prazos e entregas</p></div>
+        <div class="panel-card">
+          <div class="activity-list" id="activityList"><p class="empty-state">Carregando atividades…</p></div>
+        </div>
+      </section>
+      <section class="section" id="grades" aria-labelledby="gradesTitle">
+        <div class="section-title"><h2 id="gradesTitle">Notas</h2></div>
+        <div class="panel-card">
+          <div class="grade-summary"><strong id="gradeSummary">—</strong><span>Média geral das notas lançadas pela escola.<br>As notas por matéria aparecerão quando forem publicadas.</span></div>
+        </div>
+      </section>
+      <section class="section" id="progress" aria-labelledby="progressTitle">
+        <div class="section-title"><h2 id="progressTitle">Progresso</h2></div>
+        <div class="panel-card">
+          <div class="progress-heading"><div><h3>Seu progresso</h3><p>Atividades entregues no período</p></div><span class="progress-value" id="progressValue">—</span></div>
+          <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Progresso das atividades" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="./supabase-config.js"></script>
+  <script defer src="./painel-aluno.js"></script>
+</body>
+</html>

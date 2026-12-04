@@ -24,7 +24,7 @@ CREATE TYPE public.user_role AS ENUM (
 CREATE TABLE public.users (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     nome_completo VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
+    email VARCHAR(150) UNIQUE,
     cpf VARCHAR(14) UNIQUE,
     telefone_pessoal VARCHAR(20),
     tentativas_falhas INT NOT NULL DEFAULT 0,
@@ -72,11 +72,17 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
-    INSERT INTO public.users (id, nome_completo, email)
+    INSERT INTO public.users (id, nome_completo, email, telefone_pessoal)
     VALUES (
         NEW.id,
-        COALESCE(NULLIF(NEW.raw_user_meta_data ->> 'nome_completo', ''), 'Usuário EduConnect'),
-        NEW.email
+        COALESCE(
+            NULLIF(NEW.raw_user_meta_data ->> 'nome_completo', ''),
+            NULLIF(NEW.raw_user_meta_data ->> 'full_name', ''),
+            NULLIF(NEW.raw_user_meta_data ->> 'name', ''),
+            'Usuário EduConnect'
+        ),
+        NULLIF(NEW.email, ''),
+        NULLIF(NEW.phone, '')
     );
     RETURN NEW;
 END;
