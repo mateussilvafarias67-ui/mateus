@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/educonnect_site_profissional.html"
+    }
+  ]
+}

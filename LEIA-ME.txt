@@ -36,6 +36,10 @@ node server.js
 
 Depois, acesse `http://localhost:8000/educonnect_site_profissional.html`. Os links **Recursos**, **Sobre** e **Planos** abrem a segunda página `recursos.html`; após entrar, contas com vínculo ativo de aluno abrem `painel-aluno.html`. Não abra pelo endereço `file://`: instalação PWA e autenticação precisam de HTTP seguro (localhost serve para desenvolvimento).
 
+## Deploy na Vercel
+- Este repositório é um site estático. O `vercel.json` direciona a raiz `/` para `educonnect_site_profissional.html`, evitando o 404 ao abrir o domínio sem caminho.
+- Configure o Root Directory do projeto Vercel para a raiz deste repositório e faça o deploy da branch `main`.
+
 ## Instalar como aplicativo
 - **Android/Chrome:** abra o site publicado em HTTPS ou em `localhost`, toque em **Instalar aplicativo** e confirme. Se o navegador não mostrar o prompt, use o menu do navegador e escolha **Instalar aplicativo** ou **Adicionar à tela inicial**.
 - **iPhone/iPad:** abra o site publicado em HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**.

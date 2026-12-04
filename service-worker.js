@@ -1,6 +1,7 @@
 const CACHE_PREFIX = 'educonnect-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v17`;
+const CACHE_NAME = `${CACHE_PREFIX}v18`;
 const APP_SHELL = [
+  './',
   './educonnect_site_profissional.html',
   './recursos.html',
   './entrar.html',
@@ -17,6 +18,7 @@ const APP_SHELL = [
 const APP_SHELL_URLS = APP_SHELL.map(path => new URL(path, self.registration.scope).href);
 const APP_SHELL_PATHS = new Set(APP_SHELL_URLS.map(url => new URL(url).pathname));
 const PAGE_PATHS = new Set([
+  new URL('./', self.registration.scope).pathname,
   new URL('./educonnect_site_profissional.html', self.registration.scope).pathname,
   new URL('./recursos.html', self.registration.scope).pathname,
   new URL('./entrar.html', self.registration.scope).pathname,
